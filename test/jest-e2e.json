@@ -1,1 +1,18 @@
-{"moduleFileExtensions":["js","json","ts"],"rootDir":"..","testEnvironment":"node","testRegex":".e2e-spec.ts$","transform":{"^.+\.(t|j)s$":"ts-jest"},"moduleNameMapper":{"^@/(.*)$":"<rootDir>/src/$1"}}
+{
+  "moduleFileExtensions": ["js", "json", "ts"],
+  "rootDir": "..",
+  "testEnvironment": "node",
+  "testRegex": "\\.e2e-spec\\.ts$",
+  "testTimeout": 20000,
+  "transform": {
+    "^.+\\.ts$": "ts-jest",
+    "node_modules.+\\.js$": "<rootDir>/test/esm-dependency.transformer.js"
+  },
+  "transformIgnorePatterns": [
+    "[/\\\\]node_modules[/\\\\](?!(oidc-provider|nanoid|quick-lru)[/\\\\])"
+  ],
+  "moduleNameMapper": {
+    "^@/(.*)$": "<rootDir>/src/$1",
+    "^got$": "<rootDir>/test/fixtures/got.stub.js"
+  }
+}

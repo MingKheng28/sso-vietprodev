@@ -20,6 +20,7 @@ export class OidcProviderFactory {
       adapter: (name) => this.adapter.createAdapter(name),
       clients: clients.map((client) => this.toProviderClient(client)) as any,
       cookies: { keys: this.config.cookieKeys },
+      jwks: this.config.signingJwks,
       claims: {
         openid: ['sub'],
         profile: ['name', 'preferred_username'],

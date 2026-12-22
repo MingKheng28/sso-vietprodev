@@ -97,12 +97,15 @@ npm run migration:run
 # 4. Seed initial data
 npm run seed
 
-# 5. Start SSO
+# 5. Generate OIDC signing keys (required, the server refuses to start without them)
+npm run jwks:generate
+
+# 6. Start SSO
 npm run start:dev
 # SSO available at http://localhost:3000
 # OIDC issuer: http://localhost:3000
 
-# 6. Start Demo Projects
+# 7. Start Demo Projects
 cd demo-projects/demo-project-a-api
 npm install
 copy .env.example .env

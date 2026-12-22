@@ -24,7 +24,7 @@
 
 - **OIDC chuẩn** dựa trên [`oidc-provider`](https://github.com/panva/node-oidc-provider): Authorization Code + PKCE (`S256`), refresh token rotation, introspection, revocation, RP-initiated logout
 - **Multi-project SSO** — đăng nhập một lần, dùng cho nhiều backend (kèm 2 demo project A/B)
-- **Security-first**: Argon2id, brute-force protection, PKCE, redirect URI exact match
+- **Security-first**: Argon2id, rate limiting, brute-force protection, PKCE, redirect URI exact match
 - **Audit log** append-only trên MongoDB, tự động retry khi ghi lỗi
 - **High Availability**: Patroni + etcd + HAProxy + PgBouncer
 - **Hạ tầng triển khai**: Docker, Kubernetes / Helm, Prometheus metrics, GitHub Actions CI/CD
@@ -57,7 +57,7 @@ docker compose -f docker-compose.local.yml up -d
 npm run migration:run
 npm run seed
 
-# 5. Generate OIDC signing keys
+# 5. Generate OIDC signing keys (bắt buộc, server không chạy nếu thiếu)
 npm run jwks:generate
 
 # 6. Start development server
@@ -173,8 +173,8 @@ npm run jwks:generate  # Generate OIDC signing keys
 npm run db:test        # Test DB connections
 npm run smoke:oidc     # Smoke test OIDC discovery
 
-npm test              # Unit tests
-npm run test:e2e      # E2E tests
+npm test               # Unit tests
+npm run test:e2e       # E2E tests (không cần database)
 ```
 
 ## 🧪 Demo Projects
@@ -195,6 +195,8 @@ Mỗi demo project chạy độc lập và kết nối SSO tại `http://localho
 - PKCE bắt buộc (`S256`) cho public clients
 - Redirect URI exact match — không wildcard
 - Refresh token rotation
+- Token ký bằng key riêng của từng môi trường; server từ chối khởi động nếu thiếu key
+- Rate limiting theo IP cho đăng nhập, đăng ký và token endpoint
 - Brute-force protection: khoá tạm khi đăng nhập sai nhiều lần
 - Audit log (MongoDB) cho mọi auth event
 - Không commit `.env`, private key, secret
@@ -205,8 +207,7 @@ Phát hiện lỗ hổng? Xem [SECURITY.md](SECURITY.md).
 
 Cần hoàn thành trước khi dùng cho production:
 
-- [ ] Nạp signing key từ `OIDC_PRIVATE_JWK_PATH` vào `oidc-provider` (hiện dùng key dev mặc định của thư viện)
-- [ ] Bật `ThrottlerGuard` để áp dụng rate limit đã cấu hình
+- [ ] Dùng chung bộ đếm rate limit giữa các replica (hiện mỗi replica đếm riêng trong bộ nhớ)
 - [ ] Tách read/write cho PostgreSQL
 
 ## 🤝 Contributing
