@@ -8,11 +8,17 @@ export class HttpExceptionFilter implements ExceptionFilter {
     const accept = (req.headers.accept ?? '').toLowerCase();
     // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing
     const wantsHtml = accept.includes('text/html') || accept === '*/*';
-    const status =
+    const status: number =
       exception instanceof HttpException ? exception.getStatus() : HttpStatus.INTERNAL_SERVER_ERROR;
     const message =
       exception instanceof HttpException ? exception.message : 'Internal server error';
-    if (wantsHtml) {
+    const isRateLimited = status === Number(HttpStatus.TOO_MANY_REQUESTS);
+    if (isRateLimited && accept.includes('text/html')) {
+      return res
+        .status(status)
+        .render('error', { statusCode: status, title: 'Thao tác quá nhanh', message });
+    }
+    if (wantsHtml && !isRateLimited) {
       res.status(status);
       if (res.locals && typeof res.locals === 'object') {
         Object.assign(res.locals, { statusCode: status, message });

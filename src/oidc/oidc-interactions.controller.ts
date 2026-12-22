@@ -1,13 +1,14 @@
 import { Body, Controller, Get, Param, Post, Req, Res } from '@nestjs/common';
-import { Throttle } from '@nestjs/throttler';
 import { AuthService } from '../auth/auth.service';
 import { AuditLoggerService } from '../audit/audit-logger.service';
 import { UsersService } from '../users/users.service';
 import { PasswordService } from '../auth/password.service';
 import { AUDIT_EVENTS } from '../common/constants/audit-events.constant';
+import { RateLimit } from '../security/rate-limit.decorator';
 import { OidcProviderService } from './oidc-provider.service';
 
 @Controller('oidc/interaction')
+@RateLimit('short')
 export class OidcInteractionsController {
   constructor(
     private readonly oidc: OidcProviderService,
@@ -47,7 +48,7 @@ export class OidcInteractionsController {
   }
 
   @Post(':uid/register')
-  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @RateLimit('login')
   async register(@Param('uid') uid: string, @Body() body: any, @Req() req: any, @Res() res: any) {
     const { email, username, password, confirmPassword } = body;
 
@@ -144,7 +145,7 @@ export class OidcInteractionsController {
   }
 
   @Post(':uid/login')
-  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @RateLimit('login')
   async submit(@Param('uid') uid: string, @Body() body: any, @Req() req: any, @Res() res: any) {
     try {
       const user = await this.auth.validateUser(body.email, body.password);

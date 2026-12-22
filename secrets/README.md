@@ -6,12 +6,12 @@ Thư mục này chứa development secrets (JWKS keys cho local development). **
 
 | File | Mục đích | Dev |
 |---|---|---|
-| `oidc-jwks.json` | Public JWKS - có thể commit | Chỉ dùng cho dev |
+| `oidc-jwks.json` | Public JWKS, sinh cùng private key - không commit | Chỉ dùng cho dev |
 | `oidc-private.jwk.json` | Private key - **KHÔNG commit** | Chỉ dùng cho dev |
 
 ## Quy tắc
 
-1. **Development**: Dùng JWKS trong thư mục này để dev local. Đã ignore trong `.gitignore` (nếu dùng).
+1. **Development**: Dùng JWKS trong thư mục này để dev local. Đã ignore trong `.gitignore`. Server không khởi động nếu thiếu private key.
 2. **Staging/Production**: Sinh JWKS mới bằng `npm run jwks:generate`, lưu trong secret store (Kubernetes Secret, AWS Secrets Manager, v.v.).
 3. **Không dùng chung JWKS** giữa các môi trường.
 4. **Key rotation**: Xoay JWKS định kỳ và notify clients.
@@ -26,7 +26,7 @@ npm run jwks:generate
 
 Trong production, không dùng file system cho secrets. Dùng:
 
-- **Kubernetes Secret**: mount vào container tại `/run/secrets/`
+- **Kubernetes Secret**: mount vào container tại `/etc/sso-keys/`
 - **AWS Secrets Manager**: fetch bằng init container hoặc CSI driver
 - **Azure Key Vault**: dùng Azure Key Vault Provider for Secrets Store CSI Driver
 

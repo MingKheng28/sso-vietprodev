@@ -152,19 +152,21 @@ curl -sf https://sso.example.com/oauth/jwks | jq .
 
 3. **Nếu key bị lộ:**
 
-- Khẩn cấp: restore key từ backup.
-- Cập nhật secret store.
+- Tạo key mới và thay hẳn key cũ ngay, không giữ grace period: ai có key cũ đều giả mạo được token.
+- Cập nhật secret store, restart pod.
 - Notify clients để update JWKS cache.
-- Không xoá key cũ ngay - grace period cho clients.
 
-4. **Key rotation plan:**
+4. **Key rotation plan** (key không bị lộ): để giữ grace period, đặt file key dạng `{ "keys": [<key mới>, <key cũ>] }`. Key đầu tiên dùng để ký, các key sau chỉ để verify; bỏ key cũ khi token cũ đã hết hạn.
 
 ```bash
 # Tạo key mới
 npm run jwks:generate
 
 # Update secret store
-kubectl create secret generic sso-api-jwks --from-file=oidc-private.jwk.json=secrets/oidc-private.jwk.json --dry-run=client -o yaml | kubectl apply -f -
+kubectl create secret generic sso-api-jwks --from-file=oidc-private.jwk.json=secrets/oidc-private.jwk.json -n sso-prod --dry-run=client -o yaml | kubectl apply -f -
+
+# Key chỉ được đọc khi khởi động
+kubectl rollout restart deployment/sso-api -n sso-prod
 ```
 
 ## 5. Sự cố Token Endpoint Lỗi

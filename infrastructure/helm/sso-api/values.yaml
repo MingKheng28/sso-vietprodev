@@ -16,6 +16,9 @@ ingress:
 env:
   NODE_ENV: production
   PORT: '3000'
+  OIDC_PRIVATE_JWK_PATH: /etc/sso-keys/oidc-private.jwk.json
+  # Number of reverse proxies in front of the app (1 = ingress only); rate limiting needs the real client IP
+  TRUST_PROXY: '1'
 secret:
   create: false
 resources:

@@ -15,6 +15,9 @@ async function bootstrap() {
   const port = Number(process.env.PORT ?? 3000);
   const globalPrefix = process.env.APP_GLOBAL_PREFIX ?? '';
 
+  // Hop count instead of `true`: trusting every hop would let clients spoof X-Forwarded-For
+  app.set('trust proxy', Number(process.env.TRUST_PROXY ?? 0));
+
   app.use(helmet({ contentSecurityPolicy: false }));
   app.use(compression());
   app.use(cookieParser(process.env.SESSION_SECRET));

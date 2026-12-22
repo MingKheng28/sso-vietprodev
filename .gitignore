@@ -10,8 +10,6 @@ coverage
 secrets/*
 !secrets/.gitkeep
 !secrets/README.md
-# Allow public JWKS JSON in git (dev only — commit public keys, never private)
-!secrets/oidc-jwks.json
 
 npm-debug.log*
 .DS_Store

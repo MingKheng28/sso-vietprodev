@@ -33,9 +33,20 @@ kubectl create secret generic sso-api-secrets \
   --from-literal=SESSION_SECRET="CHANGE_ME_min_32_chars" \
   --from-literal=ADMIN_API_KEY="CHANGE_ME" \
   --from-literal=OIDC_ISSUER="https://sso.example.com" \
-  --from-literal=OIDC_PRIVATE_JWK_PATH="/run/secrets/oidc-private.jwk" \
   --namespace sso-prod
 ```
+
+Tạo signing key riêng cho môi trường này. Deployment mount Secret `sso-api-jwks` tại `/etc/sso-keys`; thiếu Secret thì pod không khởi động:
+
+```bash
+npm run jwks:generate
+
+kubectl create secret generic sso-api-jwks \
+  --from-file=oidc-private.jwk.json=secrets/oidc-private.jwk.json \
+  --namespace sso-prod
+```
+
+`TRUST_PROXY` trong `values.yaml` mặc định là `1` (chỉ có ingress). Tăng lên nếu có thêm load balancer/CDN phía trước.
 
 ### Docker image tag
 

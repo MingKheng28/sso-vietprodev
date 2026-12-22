@@ -13,3 +13,7 @@ spec:
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
           ports: [{ containerPort: 3000 }]
           envFrom: [{ configMapRef: { name: sso-api-config } }, { secretRef: { name: sso-api-secret } }]
+          volumeMounts: [{ name: oidc-signing-key, mountPath: /etc/sso-keys, readOnly: true }]
+      volumes:
+        - name: oidc-signing-key
+          secret: { secretName: sso-api-jwks }
