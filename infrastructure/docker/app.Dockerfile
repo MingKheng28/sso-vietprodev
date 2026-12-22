@@ -10,9 +10,12 @@ WORKDIR /app
 ENV NODE_ENV=production
 RUN addgroup -S nodejs && adduser -S nestjs -G nodejs
 COPY package*.json ./
-RUN npm ci --omit=dev && npm cache clean --force
+# husky (the "prepare" script) is a devDependency and is not available here
+RUN npm pkg delete scripts.prepare && npm ci --omit=dev && npm cache clean --force
 COPY --from=build /app/dist ./dist
 COPY public ./public
+COPY config ./config
+COPY src/oidc/views ./src/oidc/views
 USER nestjs
 EXPOSE 3000
-CMD ["node","dist/main.js"]
+CMD ["node","dist/src/main.js"]

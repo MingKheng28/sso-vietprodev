@@ -2,7 +2,7 @@
 
 # 🔐 SSO VietProDev
 
-**Production-ready Single Sign-On Authorization Server** — OAuth 2.0 / OpenID Connect Identity Provider, cho phép đăng nhập một lần vào nhiều dự án.
+**Single Sign-On Authorization Server** — OAuth 2.0 / OpenID Connect Identity Provider, cho phép đăng nhập một lần vào nhiều dự án.
 
 [![CI](https://github.com/MingKheng28/sso-vietprodev/actions/workflows/ci.yml/badge.svg)](https://github.com/MingKheng28/sso-vietprodev/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -12,6 +12,10 @@
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
 ![MongoDB](https://img.shields.io/badge/MongoDB-audit-47A248?logo=mongodb&logoColor=white)
 
+<img src=".github/assets/login.png" alt="Trang đăng nhập SSO" width="45%">
+&nbsp;
+<img src=".github/assets/register.png" alt="Trang đăng ký tài khoản SSO" width="45%">
+
 </div>
 
 ---
@@ -20,10 +24,10 @@
 
 - **OIDC chuẩn** dựa trên [`oidc-provider`](https://github.com/panva/node-oidc-provider): Authorization Code + PKCE (`S256`), refresh token rotation, introspection, revocation, RP-initiated logout
 - **Multi-project SSO** — đăng nhập một lần, dùng cho nhiều backend (kèm 2 demo project A/B)
-- **Security-first**: Argon2id, rate limiting, brute-force protection, CSRF, redirect URI exact match
+- **Security-first**: Argon2id, brute-force protection, PKCE, redirect URI exact match
 - **Audit log** append-only trên MongoDB, tự động retry khi ghi lỗi
 - **High Availability**: Patroni + etcd + HAProxy + PgBouncer
-- **Cloud-native**: Docker, Kubernetes / Helm, Prometheus metrics, GitHub Actions CI/CD
+- **Hạ tầng triển khai**: Docker, Kubernetes / Helm, Prometheus metrics, GitHub Actions CI/CD
 
 ## 🏗️ Architecture
 
@@ -43,8 +47,8 @@ flowchart LR
 npm install
 
 # 2. Setup environment
-copy .env.example .env
-# Edit .env — set SSO_LOGIN_PRIMARY_URL to use port 5432 for local
+cp .env.example .env      # Windows CMD: copy .env.example .env
+# Edit .env — đổi port 6432 thành 5432 trong SSO_LOGIN_PRIMARY_URL khi chạy local
 
 # 3. Start local databases
 docker compose -f docker-compose.local.yml up -d
@@ -100,12 +104,12 @@ sso-vietprodev/
 │   ├── security/        # Rate limiting, brute-force, CSRF
 │   └── users/           # Users CRUD
 ├── demo-projects/       # Demo backend projects (Demo A & B)
-├── infrastructure/       # Docker, Helm, K8s, monitoring configs
+├── infrastructure/      # Docker, Helm, K8s, monitoring configs
 ├── migrations/          # SQL migrations for SSO DB
-├── seeds/              # Seed data (admin user, roles, clients)
-├── scripts/           # Utility scripts (JWKS, migration, smoke test)
-├── config/            # Example configs (db-connections, oidc, clients)
-└── guide/             # Vận hành & hướng dẫn chi tiết
+├── seeds/               # Seed data (admin user, roles, clients)
+├── scripts/             # Utility scripts (JWKS, migration, smoke test)
+├── config/              # Example configs (db-connections, oidc, clients)
+└── guide/               # Vận hành & hướng dẫn chi tiết
 ```
 
 ## 🔌 API Endpoints
@@ -138,7 +142,9 @@ sso-vietprodev/
 |--------|----------|-----------|
 | GET | `/admin/db-health` | Health check all DBs |
 | GET | `/admin/clients` | List OIDC clients |
-| POST | `/admin/clients/test-connection` | Test DB connection |
+| GET | `/admin/db-connections` | List project DB connections |
+| POST | `/admin/db-connections/test` | Test DB connection |
+| GET | `/admin/users/:id` | Get user by ID |
 
 ## 📚 Tài liệu
 
@@ -155,17 +161,17 @@ sso-vietprodev/
 ```bash
 npm run start:dev      # Development server
 npm run build          # Production build
-npm run start:prod    # Production server
+npm run start:prod     # Run the production build
 
 npm run lint           # ESLint
 npm run format         # Prettier format
-npm run typecheck     # TypeScript type check
+npm run typecheck      # TypeScript type check
 
 npm run migration:run  # Run SQL migrations
-npm run seed          # Seed database
-npm run jwks:generate # Generate OIDC signing keys
-npm run db:test       # Test DB connections
-npm run smoke:oidc    # Smoke test OIDC discovery
+npm run seed           # Seed database
+npm run jwks:generate  # Generate OIDC signing keys
+npm run db:test        # Test DB connections
+npm run smoke:oidc     # Smoke test OIDC discovery
 
 npm test              # Unit tests
 npm run test:e2e      # E2E tests
@@ -189,11 +195,19 @@ Mỗi demo project chạy độc lập và kết nối SSO tại `http://localho
 - PKCE bắt buộc (`S256`) cho public clients
 - Redirect URI exact match — không wildcard
 - Refresh token rotation
-- Rate limiting & brute-force protection
+- Brute-force protection: khoá tạm khi đăng nhập sai nhiều lần
 - Audit log (MongoDB) cho mọi auth event
 - Không commit `.env`, private key, secret
 
 Phát hiện lỗ hổng? Xem [SECURITY.md](SECURITY.md).
+
+## 🗺️ Roadmap
+
+Cần hoàn thành trước khi dùng cho production:
+
+- [ ] Nạp signing key từ `OIDC_PRIVATE_JWK_PATH` vào `oidc-provider` (hiện dùng key dev mặc định của thư viện)
+- [ ] Bật `ThrottlerGuard` để áp dụng rate limit đã cấu hình
+- [ ] Tách read/write cho PostgreSQL
 
 ## 🤝 Contributing
 

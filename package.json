@@ -2,7 +2,7 @@
   "name": "sso-vietprodev",
   "version": "0.1.0",
   "private": true,
-  "description": "Production-ready SSO Authorization Server using NestJS, oidc-provider, PostgreSQL HA endpoints and MongoDB audit logs.",
+  "description": "SSO Authorization Server using NestJS, oidc-provider, PostgreSQL HA endpoints and MongoDB audit logs.",
   "license": "MIT",
   "scripts": {
     "prepare": "husky install",
@@ -10,7 +10,7 @@
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\" \"scripts/**/*.ts\" \"seeds/**/*.ts\"",
     "start": "nest start",
     "start:dev": "nest start --watch",
-    "start:prod": "node dist/main.js",
+    "start:prod": "node dist/src/main.js",
     "lint": "eslint \"{src,test,scripts,seeds}/**/*.ts\" --max-warnings=999",
     "lint-staged": "lint-staged -c ./config/lint-staged.config.js -v",
     "typecheck": "tsc --noEmit",
