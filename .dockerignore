@@ -1,0 +1,23 @@
+.git
+.github
+.husky
+.cursor
+.agents
+.codegraph
+node_modules
+**/node_modules
+dist
+**/dist
+coverage
+
+# Never send secrets to the build context
+.env
+.env.*
+**/.env
+**/.env.*
+secrets
+
+demo-projects
+guide
+docs
+*.md
