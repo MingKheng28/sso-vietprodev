@@ -1,8 +1,42 @@
-# sso-vietprodev
+<div align="center">
 
-Production SSO Authorization Server — Identity Provider dùng OAuth2/OIDC chuẩn, cho phép đăng nhập một lần vào nhiều dự án.
+# 🔐 SSO VietProDev
 
-## Quick Start
+**Production-ready Single Sign-On Authorization Server** — OAuth 2.0 / OpenID Connect Identity Provider, cho phép đăng nhập một lần vào nhiều dự án.
+
+[![CI](https://github.com/MingKheng28/sso-vietprodev/actions/workflows/ci.yml/badge.svg)](https://github.com/MingKheng28/sso-vietprodev/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+![Node](https://img.shields.io/badge/node-22-339933?logo=node.js&logoColor=white)
+![NestJS](https://img.shields.io/badge/NestJS-10-E0234E?logo=nestjs&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB-audit-47A248?logo=mongodb&logoColor=white)
+
+</div>
+
+---
+
+## ✨ Features
+
+- **OIDC chuẩn** dựa trên [`oidc-provider`](https://github.com/panva/node-oidc-provider): Authorization Code + PKCE (`S256`), refresh token rotation, introspection, revocation, RP-initiated logout
+- **Multi-project SSO** — đăng nhập một lần, dùng cho nhiều backend (kèm 2 demo project A/B)
+- **Security-first**: Argon2id, rate limiting, brute-force protection, CSRF, redirect URI exact match
+- **Audit log** append-only trên MongoDB, tự động retry khi ghi lỗi
+- **High Availability**: Patroni + etcd + HAProxy + PgBouncer
+- **Cloud-native**: Docker, Kubernetes / Helm, Prometheus metrics, GitHub Actions CI/CD
+
+## 🏗️ Architecture
+
+```mermaid
+flowchart LR
+    B[Browser] --> SSO[SSO Server<br/>NestJS + oidc-provider]
+    SSO --> PG[(PostgreSQL<br/>users, clients, sessions)]
+    SSO --> MG[(MongoDB<br/>audit logs)]
+    A[Demo Project A] <-->|OAuth2 / OIDC| SSO
+    C[Demo Project B] <-->|OAuth2 / OIDC| SSO
+```
+
+## 🚀 Quick Start
 
 ```bash
 # 1. Install dependencies
@@ -34,7 +68,7 @@ Email:    admin@sso.local
 Password: ChangeMeAdmin123!
 ```
 
-## Công nghệ
+## 🧰 Công nghệ
 
 | Lớp | Công nghệ |
 |------|-----------|
@@ -46,7 +80,7 @@ Password: ChangeMeAdmin123!
 | Deployment | Docker, Kubernetes / Helm, GitHub Actions |
 | Metrics | Prometheus (`/metrics`) |
 
-## Cấu trúc dự án
+## 📁 Cấu trúc dự án
 
 ```
 sso-vietprodev/
@@ -71,12 +105,10 @@ sso-vietprodev/
 ├── seeds/              # Seed data (admin user, roles, clients)
 ├── scripts/           # Utility scripts (JWKS, migration, smoke test)
 ├── config/            # Example configs (db-connections, oidc, clients)
-├── guide/             # Vận hành & hướng dẫn chi tiết
-├── docs/              # Tài liệu kiến trúc & kỹ thuật
-└── plans/             # Kế hoạch phát triển
+└── guide/             # Vận hành & hướng dẫn chi tiết
 ```
 
-## API Endpoints
+## 🔌 API Endpoints
 
 ### Health & Metrics
 
@@ -108,7 +140,7 @@ sso-vietprodev/
 | GET | `/admin/clients` | List OIDC clients |
 | POST | `/admin/clients/test-connection` | Test DB connection |
 
-## Tài liệu
+## 📚 Tài liệu
 
 | Tài liệu | Nội dung |
 |----------|----------|
@@ -116,13 +148,9 @@ sso-vietprodev/
 | [guide/01-local-setup.md](guide/01-local-setup.md) | Setup local từ đầu |
 | [guide/00-setup-and-run-local-full.md](guide/00-setup-and-run-local-full.md) | Hướng dẫn chi tiết từng bước |
 | [guide/13-demo-backend-multi-project-sso.md](guide/13-demo-backend-multi-project-sso.md) | Test demo multi-project SSO |
-| [docs/architecture.md](docs/architecture.md) | Kiến trúc hệ thống |
-| [docs/oauth2-oidc-flow.md](docs/oauth2-oidc-flow.md) | OAuth2/OIDC flow chi tiết |
-| [plans/sso-project-plan.md](plans/sso-project-plan.md) | Kế hoạch tổng thể |
-| [plans/sso-register-ui-session-db-ha-update-plan.md](plans/sso-register-ui-session-db-ha-update-plan.md) | Roadmap tiếp theo |
 | [guide/rules.md](guide/rules.md) | Coding & security rules |
 
-## Scripts
+## 🛠️ Scripts
 
 ```bash
 npm run start:dev      # Development server
@@ -143,7 +171,7 @@ npm test              # Unit tests
 npm run test:e2e      # E2E tests
 ```
 
-## Demo Projects
+## 🧪 Demo Projects
 
 2 backend demo mô phỏng Project A/B thật, dùng để test multi-project SSO flow.
 
@@ -155,7 +183,7 @@ demo-projects/
 
 Mỗi demo project chạy độc lập và kết nối SSO tại `http://localhost:3000`. Xem chi tiết tại [demo-projects/demo-project-a-api/README.md](demo-projects/demo-project-a-api/README.md).
 
-## Bảo mật
+## 🛡️ Bảo mật
 
 - Password hash bằng Argon2id
 - PKCE bắt buộc (`S256`) cho public clients
@@ -164,3 +192,13 @@ Mỗi demo project chạy độc lập và kết nối SSO tại `http://localho
 - Rate limiting & brute-force protection
 - Audit log (MongoDB) cho mọi auth event
 - Không commit `.env`, private key, secret
+
+Phát hiện lỗ hổng? Xem [SECURITY.md](SECURITY.md).
+
+## 🤝 Contributing
+
+Xem [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## 📄 License
+
+[MIT](LICENSE) © 2026 Minh Khang
